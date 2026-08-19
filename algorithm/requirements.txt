@@ -1,0 +1,13 @@
+# algorithm/requirements.txt — 纯算法引擎依赖（零Web依赖）
+# 主流程不依赖以下遗留训练库（torch / torch-geometric / city2graph 仅供 algorithm/models/ 遗留代码使用，可选择性安装）
+city2graph==0.4.0
+geopandas>=0.14.0
+shapely>=2.0.0
+scipy>=1.12.0
+torch>=2.2.0
+torch-geometric>=2.5.0
+pymoo>=0.6.0
+networkx>=3.2.0
+pandas>=2.1.0
+numpy>=1.26.0
+requests>=2.31.0          # 天地图API调用

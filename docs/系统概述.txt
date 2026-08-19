@@ -1,0 +1,30 @@
+# 系统概述
+
+## 作品背景
+
+北京作为超大城市，骑行出行需求日益增长。然而，现有的骑行导航系统仅基于最短路径，缺乏对骑行安全性、舒适度、风景质量的多维考量。本作品基于 GeoScene Enterprise GIS 平台，融合街景指标、海量 POI 和共享单车站点数据，构建四维边权模型驱动的智能骑行路线推荐系统，重点解决推荐路线"穿楼"与"点之间连线反复"两大痛点。
+
+## 系统架构
+
+- **前端层 frontend/**：采用 ArcGIS Maps SDK for JavaScript（GeoScene 版 @geoscene/core）+ Vue3，基于 SceneView 三维场景渲染建筑白模（按 height_m 拉伸）与路线管线叠加，提供搜索控制面板、Pareto 路线对比、指标面板等交互。
+- **网关层 gateway/**：FastAPI 网关，负责 API 编排、路线缓存（SQLite），并集成 GeoScene Enterprise Server（服务器端 GIS 核心，比赛强制要求），GeoScene 可用时代理 3 个 MapServer，不可用时回退本地数据（开发模式）。
+- **算法层 algorithm/**：纯算法引擎（零 Web 依赖），实现数据接入、路网图构建（端点吸附 + 路段拆分 + 子段精确几何）、四维边权模型、Dijkstra 多变体路径搜索与个性化推荐、建筑避让检测。
+- **数据层 newdata/ + database/**：官方最新数据（街道段 66,220、建筑 67,587、停车点 3,293）+ SQLite 空间库，File Geodatabase 为比赛推荐交付格式。
+
+## 主要功能
+
+1. **四维边权模型**：安全/舒适/风景/综合体验加权融合为综合骑行成本
+2. **多变体路径搜索**：通勤/游客/健身/家庭四种用户画像，生成 Pareto 最优路线集
+3. **穿楼避让**：路网图按子段存储精确几何 + 建筑相交检测，路线严格贴合路网、不穿楼
+4. **连线去折返**：路线展开按方向对齐，杜绝坐标链折返与跳线
+5. **GeoScene 3D 场景**：建筑白模拉伸、路线管线叠加的三维可视化
+
+## 特点
+
+- GIS 核心架构基于 GeoScene Enterprise Server（满足比赛强制要求）
+- GeoScene 地址三层统一配置：URL/Token/服务名经 `.env` 的 `BIKEFLOW_GEOSCENE_*` 注入（算法层/后端），前端经网关 `/api/geoscene/proxy` 代理加载，数据源模式可切换（`VITE_DATA_SOURCE`）
+- 前端采用 GeoScene Maps SDK for JavaScript（ArcGIS Maps SDK 同源，比赛 Web API 要求）
+- 数据存储采用 File Geodatabase + SQLite（比赛推荐格式）
+- 底图使用天地图数据，数据为中国境内数据（北京六区）
+- Algorithm 层零 Web 依赖，可独立运行；各层职责清晰、可扩展
+- 90+ 个自动化测试用例，TypeScript 零编译错误

@@ -1,0 +1,84 @@
+{
+  "version": "3.0",
+  "description": "GeoScene Enterprise Server 服务发布配置（newdata 最新数据，2026 比赛版）",
+  "data_dir": "newdata",
+  "services": {
+    "bike_segments": {
+      "name": "BikeSegments_MapService",
+      "type": "MapServer",
+      "description": "北京六区骑行街道段地图服务（含四维边权）",
+      "capabilities": "Map,Query,Data",
+      "data_source": "newdata/segments.geojson",
+      "feature_class": "StreetSegments",
+      "geometry_type": "POLYLINE",
+      "fields": [
+        {"name": "seg_id", "type": "esriFieldTypeInteger"},
+        {"name": "length", "type": "esriFieldTypeDouble"},
+        {"name": "cost_composite", "type": "esriFieldTypeDouble"},
+        {"name": "w_safety", "type": "esriFieldTypeDouble"},
+        {"name": "w_comfort", "type": "esriFieldTypeDouble"},
+        {"name": "w_scenery", "type": "esriFieldTypeDouble"},
+        {"name": "f_traffic_stress", "type": "esriFieldTypeDouble"},
+        {"name": "v_beauty", "type": "esriFieldTypeDouble"},
+        {"name": "v_greenery", "type": "esriFieldTypeDouble"}
+      ],
+      "renderer": {
+        "type": "simple",
+        "symbol": {
+          "type": "esriSLS",
+          "style": "esriSLSSolid",
+          "color": [82, 183, 136, 255],
+          "width": 2
+        }
+      }
+    },
+    "bike_stations": {
+      "name": "BikeStations_MapService",
+      "type": "MapServer",
+      "description": "北京共享单车停车点地图服务",
+      "capabilities": "Map,Query",
+      "data_source": "newdata/stations.geojson",
+      "feature_class": "BikeStations",
+      "geometry_type": "POINT",
+      "fields": [
+        {"name": "station_id", "type": "esriFieldTypeInteger"},
+        {"name": "name", "type": "esriFieldTypeString"},
+        {"name": "capacity", "type": "esriFieldTypeInteger"}
+      ]
+    },
+    "bike_buildings": {
+      "name": "BikeBuildings_MapService",
+      "type": "MapServer",
+      "description": "北京六区建筑轮廓地图服务（3D 白模拉伸）",
+      "capabilities": "Map,Query",
+      "data_source": "newdata/buildings.geojson",
+      "feature_class": "Buildings",
+      "geometry_type": "POLYGON",
+      "fields": [
+        {"name": "place_id", "type": "esriFieldTypeInteger"},
+        {"name": "height_m", "type": "esriFieldTypeDouble"},
+        {"name": "area_m2", "type": "esriFieldTypeDouble"}
+      ]
+    }
+  },
+  "scene_3d": {
+    "name": "Beijing3D_WebScene",
+    "type": "WebScene",
+    "description": "北京3D骑行场景（SceneView）",
+    "building_service": "BikeBuildings_MapService",
+    "extrude_field": "height_m",
+    "basemap": "tianditu_vec_c",
+    "center": [116.4, 39.92],
+    "zoom": 12
+  },
+  "gdb_structure": {
+    "path": "tools/geoscene/data/BikeFlow.gdb",
+    "spatial_reference": {"wkid": 4326},
+    "feature_classes": ["StreetSegments", "BikeStations", "Buildings"]
+  },
+  "publication": {
+    "method": "arcpy",
+    "note": "推荐在 GeoScene Pro 的 arcgispro-py3 环境运行 publish_with_arcpy.py 发布",
+    "alternative": "若仅有 Server（无 Pro），先在 Pro 环境 StageService 生成 .sd，再用 publish_services.py --publish-sd 上传"
+  }
+}
